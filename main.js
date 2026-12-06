@@ -228,10 +228,18 @@
     ${S.research
       .map((r, i) => {
         const cites = (r.related || []).map((id) => `{cite:${id}}`).join(", ");
+        const renderBullet = (b) => {
+          let html = esc(b);
+          (r.links || []).forEach(({ text, url }) => {
+            const t = esc(text);
+            html = html.replace(t, `<a class="url" href="${esc(url)}" ${ext}>${t}</a>`);
+          });
+          return html;
+        };
         return `
         ${heading("h3", "subsec", `sub-3-${i + 1}`, `3.${i + 1}`, r.title, `<span class="sub-date">${esc(r.dates)}</span>`, r.dates)}
         <p class="meta">${esc(r.meta)}</p>
-        <ul class="items">${r.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
+        <ul class="items">${r.bullets.map((b) => `<li>${renderBullet(b)}</li>`).join("")}</ul>
         ${cites ? `<p class="see">Related: ${inline(cites)}.</p>` : ""}`;
       })
       .join("")}

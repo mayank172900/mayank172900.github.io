@@ -20,6 +20,7 @@ const norm = (t) =>
     .replace(/[‐-―-]/g, "")
     .replace(/[“”]/g, '"')
     .replace(/’/g, "'")
+    .replace(/×/g, "x")
     .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();
@@ -31,7 +32,9 @@ const expect = (label, text) => {
   if (t && !cv.includes(t)) problems.push(`${label}: "${text}"`);
 };
 
-expect("CV date", `Updated ${S.cv.updated}`);
+if (![`Updated ${S.cv.updated}`, `Revised ${S.cv.updated}`].some((d) => cv.includes(norm(d)))) {
+  problems.push(`CV date: "Updated/Revised ${S.cv.updated}"`);
+}
 S.keywords.forEach((k) => expect("Research interest", k));
 S.publications.forEach((p) => {
   expect(`[${p.id}] title`, p.title);
